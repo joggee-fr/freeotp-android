@@ -76,7 +76,6 @@ import javax.crypto.SecretKey;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -85,7 +84,7 @@ import androidx.core.text.HtmlCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class Activity extends AppCompatActivity
-        implements SelectableAdapter.EventListener, View.OnClickListener {
+        implements SelectableAdapter.EventListener {
     private static final String LOGTAG = "Activity";
 
     private final List<WeakReference<ViewHolder>> mViewHolders = new LinkedList<>();
@@ -273,10 +272,18 @@ public class Activity extends AppCompatActivity
             Log.e(LOGTAG, "Exception", e);
         }
 
-        mFloatingActionButton.setOnClickListener(this);
-
         if (!ScanDialogFragment.hasCamera(getApplicationContext()))
             mFloatingActionButton.hide();
+
+        mFloatingActionButton.setOnClickListener(view -> {
+            if (mFABManual.isShown()) {
+                mFABManual.hide();
+                mFABScan.hide();
+            } else {
+                mFABManual.show();
+                mFABScan.show();
+            }
+        });
 
         /* Scan QR code listener */
         mFABScan.setOnClickListener(view -> {
@@ -585,17 +592,6 @@ public class Activity extends AppCompatActivity
                 default:
                     break;
             }
-        }
-    }
-
-    @Override
-    public void onClick(View v) {
-        if (mFABManual.isShown()) {
-            mFABManual.hide();
-            mFABScan.hide();
-        } else {
-            mFABManual.show();
-            mFABScan.show();
         }
     }
 
