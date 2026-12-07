@@ -19,6 +19,7 @@
  */
 
 package org.fedorahosted.freeotp.main;
+
 import android.Manifest;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
@@ -84,11 +85,10 @@ import androidx.core.text.HtmlCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class Activity extends AppCompatActivity
-    implements SelectableAdapter.EventListener, View.OnClickListener, View.OnLongClickListener {
+        implements SelectableAdapter.EventListener, View.OnClickListener {
     private static final String LOGTAG = "Activity";
 
     private List<WeakReference<ViewHolder>> mViewHolders = new LinkedList<>();
-    private int mLongClickCount = 0;
 
     private FloatingActionButton mFloatingActionButton;
     private FloatingActionButton mFABScan;
@@ -116,21 +116,21 @@ public class Activity extends AppCompatActivity
 
     private final RecyclerView.AdapterDataObserver mAdapterDataObserver =
         new RecyclerView.AdapterDataObserver() {
-            @Override
-            public void onChanged() {
-                mEmpty.setVisibility(mTokenAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
-            }
+        @Override
+        public void onChanged() {
+            mEmpty.setVisibility(mTokenAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        }
 
-            @Override
-            public void onItemRangeInserted(int positionStart, int itemCount) {
-                onChanged();
-            }
+        @Override
+        public void onItemRangeInserted(int positionStart, int itemCount) {
+            onChanged();
+        }
 
-            @Override
-            public void onItemRangeRemoved(int positionStart, int itemCount) {
-                onChanged();
-            }
-        };
+        @Override
+        public void onItemRangeRemoved(int positionStart, int itemCount) {
+            onChanged();
+        }
+    };
 
     private void onActivate(ViewHolder vh) {
         try {
@@ -168,10 +168,10 @@ public class Activity extends AppCompatActivity
             }
 
             new AlertDialog.Builder(this)
-                .setTitle(R.string.main_invalidated_title)
-                .setMessage(R.string.main_invalidated_message)
-                .setPositiveButton(R.string.ok, null)
-                .show();
+                    .setTitle(R.string.main_invalidated_title)
+                    .setMessage(R.string.main_invalidated_message)
+                    .setPositiveButton(R.string.ok, null)
+                    .show();
         }
     }
 
@@ -274,7 +274,7 @@ public class Activity extends AppCompatActivity
         }
 
         mFloatingActionButton.setOnClickListener(this);
-        mFloatingActionButton.setOnLongClickListener(this);
+
         if (!ScanDialogFragment.hasCamera(getApplicationContext()))
             mFloatingActionButton.hide();
 
@@ -293,7 +293,6 @@ public class Activity extends AppCompatActivity
             Intent intent = new Intent(view.getContext(), ManualAdd.class);
             mManualAddLauncher.launch(intent);
         });
-
 
         int margin = getResources().getDimensionPixelSize(R.dimen.margin);
         mRecyclerView.setAdapter(mTokenAdapter);
@@ -338,8 +337,6 @@ public class Activity extends AppCompatActivity
         }
 
         onNewIntent(getIntent());
-
-
     }
 
     @Override
@@ -592,48 +589,13 @@ public class Activity extends AppCompatActivity
     }
 
     @Override
-    public boolean onLongClick(View v) {
-        switch (mLongClickCount++) {
-            case 0:
-                /* You have 15 seconds from the first click to enter random mode. */
-                mFloatingActionButton.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (mLongClickCount < 3)
-                            mLongClickCount = 0;
-                    }
-                }, 15000);
-                break;
-
-            case 2:
-                /* Random mode lasts for 15 seconds... */
-                mFloatingActionButton.setImageResource(R.drawable.ic_add);
-                mFloatingActionButton.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        mFloatingActionButton.setImageResource(R.drawable.ic_scan);
-                        mLongClickCount = 0;
-                    }
-                }, 15000);
-                break;
-        }
-
-        return true;
-    }
-
-    @Override
     public void onClick(View v) {
-        if (mLongClickCount >= 3) {
-            Pair<SecretKey, Token> pair = Token.random();
-            addToken(pair.second.toUri(pair.first), true);
+        if (mFABManual.isShown()) {
+            mFABManual.hide();
+            mFABScan.hide();
         } else {
-            if (mFABManual.isShown()) {
-                mFABManual.hide();
-                mFABScan.hide();
-            } else {
-                mFABManual.show();
-                mFABScan.show();
-            }
+            mFABManual.show();
+            mFABScan.show();
         }
     }
 
@@ -643,21 +605,21 @@ public class Activity extends AppCompatActivity
             mRecyclerView.scrollToPosition(mTokenAdapter.add(pair.first, pair.second));
         } catch (Token.UnsafeUriException e) {
             new AlertDialog.Builder(this)
-                .setTitle(R.string.main_unsafe_title)
-                .setMessage(R.string.main_unsafe_message)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.add_anyway, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        addToken(uri, false);
-                    }
-                }).show();
+                    .setTitle(R.string.main_unsafe_title)
+                    .setMessage(R.string.main_unsafe_message)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.add_anyway, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            addToken(uri, false);
+                        }
+                    }).show();
         } catch (Token.InvalidUriException e) {
             new AlertDialog.Builder(this)
-                .setTitle(R.string.main_invalid_title)
-                .setMessage(R.string.main_invalid_message)
-                .setPositiveButton(R.string.ok, null)
-                .show();
+                    .setTitle(R.string.main_invalid_title)
+                    .setMessage(R.string.main_invalid_message)
+                    .setPositiveButton(R.string.ok, null)
+                    .show();
         } catch (GeneralSecurityException | IOException e) {
             if (!e.getClass().equals(KeyStoreException.class)) {
                 Log.e(LOGTAG, "Exception", e);
@@ -670,17 +632,17 @@ public class Activity extends AppCompatActivity
             }
 
             new AlertDialog.Builder(this)
-                .setTitle(R.string.main_lock_title)
-                .setMessage(R.string.main_lock_message)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.enable_lock_screen, new DialogInterface.OnClickListener() {
+                    .setTitle(R.string.main_lock_title)
+                    .setMessage(R.string.main_lock_message)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.enable_lock_screen, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             Intent intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
                             startActivity(intent);
                         }
                     })
-                .show();
+                    .show();
         }
     }
 
