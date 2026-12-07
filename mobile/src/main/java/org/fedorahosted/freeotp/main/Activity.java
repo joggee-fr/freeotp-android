@@ -88,7 +88,7 @@ public class Activity extends AppCompatActivity
         implements SelectableAdapter.EventListener, View.OnClickListener {
     private static final String LOGTAG = "Activity";
 
-    private List<WeakReference<ViewHolder>> mViewHolders = new LinkedList<>();
+    private final List<WeakReference<ViewHolder>> mViewHolders = new LinkedList<>();
 
     private FloatingActionButton mFloatingActionButton;
     private FloatingActionButton mFABScan;
